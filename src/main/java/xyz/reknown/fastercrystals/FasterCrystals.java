@@ -155,8 +155,10 @@ public class FasterCrystals extends JavaPlugin {
             Bukkit.getPluginManager().callEvent(placeEvent);
             if (placeEvent.isCancelled()) return;
 
-            loc.getWorld().spawn(spawnLoc, EnderCrystal.class,
+            EnderCrystal crystal = spawnLoc.getWorld().spawn(spawnLoc, EnderCrystal.class,
                     entity -> entity.setShowingBottom(false));
+            // A plugin may still cancel EntitySpawnEvent after FastCrystalPlaceEvent.
+            if (!crystal.isValid()) return;
 
             if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
                 item.setAmount(item.getAmount() - 1);
