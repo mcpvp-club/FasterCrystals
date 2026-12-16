@@ -86,7 +86,9 @@ public class AnimationListener extends SimplePacketListenerAbstract {
         FoliaScheduler.getEntityScheduler().run(player, plugin, task -> {
             if (lastPacket == AnimPackets.IGNORE) return; // animation is for hotbar drop item/placement/use item
             if (animation.isIgnored()) return; // animation is for inventory drop item
-            if (!player.isOnline()) return;
+            // The player may have changed state or reconnected since packet receipt.
+            if (!player.isOnline() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
+            if (plugin.getUserRepository().get(player) != cUser || !cUser.isFasterCrystals()) return;
 
             // The entity scheduler follows the player, but the captured ray origin may
             // now belong to another world or region. Distance alone cannot detect a region boundary.

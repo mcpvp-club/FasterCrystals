@@ -224,6 +224,8 @@ class QueuedCrystalActionsTest {
         receiveDrop();
 
         assertEquals(1, queuedTasks.size());
+        // Restore eligibility so this test isolates drop suppression.
+        doReturn(true).when(user).isFasterCrystals();
         runNextTask();
         verify(player).attack(crystal);
     }
@@ -237,6 +239,8 @@ class QueuedCrystalActionsTest {
         receiveDrop();
 
         assertEquals(1, queuedTasks.size());
+        // Restore eligibility so this test isolates drop suppression.
+        when(player.getGameMode()).thenReturn(GameMode.SURVIVAL);
         runNextTask();
         verify(player).attack(crystal);
     }
@@ -359,6 +363,48 @@ class QueuedCrystalActionsTest {
         receiveInteraction();
         when(player.isOnline()).thenReturn(false);
         runNextTask();
+        verify(player, never()).getInventory();
+        verify(plugin, never()).spawnCrystal(any(), any(), any());
+    }
+
+    @Test
+    void queuedActionsSkipDeadPlayer() {
+        receiveAnimation(false);
+        receiveInteraction();
+        when(player.isDead()).thenReturn(true);
+        verifyBothActionsSkipped();
+    }
+
+    @Test
+    void queuedActionsSkipNewSpectator() {
+        receiveAnimation(false);
+        receiveInteraction();
+        when(player.getGameMode()).thenReturn(GameMode.SPECTATOR);
+        verifyBothActionsSkipped();
+    }
+
+    @Test
+    void queuedActionsRespectToggleOff() {
+        receiveAnimation(false);
+        receiveInteraction();
+        doReturn(false).when(user).isFasterCrystals();
+        verifyBothActionsSkipped();
+    }
+
+    @Test
+    void queuedActionsSkipReplacedSession() {
+        receiveAnimation(false);
+        receiveInteraction();
+        CUser replacement = new CUser(player);
+        when(plugin.getUserRepository().get(player)).thenReturn(replacement);
+        verifyBothActionsSkipped();
+    }
+
+    private void verifyBothActionsSkipped() {
+        assertEquals(2, queuedTasks.size());
+        runNextTask();
+        runNextTask();
+        verify(player, never()).attack(any());
         verify(player, never()).getInventory();
         verify(plugin, never()).spawnCrystal(any(), any(), any());
     }

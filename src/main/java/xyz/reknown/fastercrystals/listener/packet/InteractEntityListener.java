@@ -82,7 +82,9 @@ public class InteractEntityListener extends SimplePacketListenerAbstract {
         Vector direction = eyeLoc.getDirection();
         InteractionHand hand = packet.getHand();
         FoliaScheduler.getEntityScheduler().run(player, plugin, task -> {
-            if (!player.isOnline()) return;
+            // The player may have changed state or reconnected since packet receipt.
+            if (!player.isOnline() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
+            if (userRepository.get(player) != cUser || !cUser.isFasterCrystals()) return;
 
             // Follow the player without raytracing a stale world or a region we no longer own.
             Location newEyeLoc = player.getEyeLocation();
