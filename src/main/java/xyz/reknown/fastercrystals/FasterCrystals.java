@@ -43,7 +43,7 @@ import xyz.reknown.fastercrystals.repository.CrystalRepository;
 import xyz.reknown.fastercrystals.repository.UserRepository;
 import xyz.reknown.fastercrystals.util.ConfigCache;
 
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -145,8 +145,8 @@ public class FasterCrystals extends JavaPlugin {
 
         // Temporarily offset for nearby entities scanning
         spawnLoc.add(0.0, 1.0, 0.0);
-        List<Entity> nearbyEntities = new ArrayList<>(spawnLoc.getWorld().getNearbyEntities(spawnLoc, 0.5, 1, 0.5,
-                entity -> !(entity instanceof Player p) || (p.getGameMode() != GameMode.SPECTATOR && player.canSee(p))));
+        Collection<Entity> nearbyEntities = spawnLoc.getWorld().getNearbyEntities(spawnLoc, 0.5, 1, 0.5,
+                entity -> !(entity instanceof Player p) || (p.getGameMode() != GameMode.SPECTATOR && player.canSee(p)));
 
         if (nearbyEntities.isEmpty()) {
             spawnLoc.subtract(0.0, 1.0, 0.0);
