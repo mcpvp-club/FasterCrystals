@@ -96,9 +96,9 @@ public class FastercrystalsCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendToggleMessage(@NotNull Player player, boolean state) {
-        ConfigCache configCache = plugin.getConfigCache();
-        String stateText = state ? configCache.getStateOnText() : configCache.getStateOffText();
-        String text = configCache.getToggleText();
+        ConfigCache.Snapshot config = plugin.getConfigCache().getSnapshot();
+        String stateText = state ? config.stateOnText() : config.stateOffText();
+        String text = config.toggleText();
 
         MiniMessage mm = MiniMessage.miniMessage();
         Component component = mm.deserialize(text, Placeholder.parsed("state", stateText));

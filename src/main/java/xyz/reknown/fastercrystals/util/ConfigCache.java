@@ -28,15 +28,10 @@ import xyz.reknown.fastercrystals.FasterCrystals;
  * <p>
  * Call {@link #reload(FasterCrystals)} after {@link FasterCrystals#reloadConfig()} to refresh cached values.
  */
-@Getter
 public class ConfigCache {
 
-    private boolean defaultState;
-    private byte defaultStateByte;
-
-    private String stateOnText;
-    private String stateOffText;
-    private String toggleText;
+    @Getter
+    private volatile Snapshot snapshot;
 
     public ConfigCache(FasterCrystals plugin) {
         reload(plugin);
@@ -44,12 +39,35 @@ public class ConfigCache {
 
     public void reload(FasterCrystals plugin) {
         FileConfiguration config = plugin.getConfig();
+        snapshot = new Snapshot(
+                config.getBoolean("default-state", true),
+                config.getString("state.on", "<yellow>on</yellow>"),
+                config.getString("state.off", "<yellow>off</yellow>"),
+                config.getString("text", "<gold>Turned</gold> <state> <gold>your FasterCrystals setting.</gold>")
+        );
+    }
 
-        this.defaultState = config.getBoolean("default-state", true);
-        this.defaultStateByte = (byte) (defaultState ? 1 : 0);
+    public boolean isDefaultState() {
+        return snapshot.defaultState();
+    }
 
-        this.stateOnText = config.getString("state.on", "<yellow>on</yellow>");
-        this.stateOffText = config.getString("state.off", "<yellow>off</yellow>");
-        this.toggleText = config.getString("text", "<gold>Turned</gold> <state> <gold>your FasterCrystals setting.</gold>");
+    public byte getDefaultStateByte() {
+        return (byte) (isDefaultState() ? 1 : 0);
+    }
+
+    public String getStateOnText() {
+        return snapshot.stateOnText();
+    }
+
+    public String getStateOffText() {
+        return snapshot.stateOffText();
+    }
+
+    public String getToggleText() {
+        return snapshot.toggleText();
+    }
+
+    /** Read once when several values must come from the same reload. */
+    public record Snapshot(boolean defaultState, String stateOnText, String stateOffText, String toggleText) {
     }
 }
