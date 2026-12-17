@@ -27,14 +27,23 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CrystalRepository {
-    private final Map<Integer, EnderCrystal> crystalIds = new ConcurrentHashMap<>();
+    private final Map<Integer, Registration> crystalIds = new ConcurrentHashMap<>();
 
     public void add(@NotNull EnderCrystal crystal) {
-        crystalIds.put(crystal.getEntityId(), crystal);
+        crystalIds.put(crystal.getEntityId(), new Registration(crystal));
     }
 
     public @Nullable EnderCrystal get(int id) {
-        return crystalIds.get(id);
+        Registration registration = crystalIds.get(id);
+        return registration == null ? null : registration.crystal;
+    }
+
+    /** Only expire the registration that was current when the crystal left the world. */
+    public @Nullable Runnable prepareRemoval(@NotNull EnderCrystal crystal) {
+        int id = crystal.getEntityId();
+        Registration registration = crystalIds.get(id);
+        if (registration == null || registration.crystal != crystal) return null;
+        return () -> crystalIds.remove(id, registration);
     }
 
     public void remove(int id) {
@@ -56,18 +65,21 @@ public class CrystalRepository {
      */
     public void unloadWorldCrystals(@NotNull World world) {
         UUID worldUid = world.getUID();
-        crystalIds.entrySet().removeIf(entry -> {
-            EnderCrystal crystal = entry.getValue();
-            try {
-                return crystal.getWorld().getUID().equals(worldUid);
-            } catch (Exception e) {
-                // Entity reference is no longer valid, remove it
-                return true;
-            }
-        });
+        crystalIds.values().removeIf(registration -> registration.worldUid.equals(worldUid));
     }
 
     public void clear() {
         crystalIds.clear();
+    }
+
+    // Identity matters here: even the same crystal can be added again during the grace period.
+    private static final class Registration {
+        private final EnderCrystal crystal;
+        private final UUID worldUid;
+
+        private Registration(EnderCrystal crystal) {
+            this.crystal = crystal;
+            this.worldUid = crystal.getWorld().getUID();
+        }
     }
 }
