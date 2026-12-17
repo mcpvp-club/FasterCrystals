@@ -124,7 +124,7 @@ public class FasterCrystals extends JavaPlugin {
         }
     }
 
-    public void reloadPluginConfig() {
+    public synchronized void reloadPluginConfig() {
         reloadConfig();
         configCache.reload(this);
     }
