@@ -317,6 +317,27 @@ class QueuedCrystalActionsTest {
     }
 
     @Test
+    void interactionSkipsExpiredCrystal() {
+        receiveInteraction();
+        when(plugin.getCrystalRepository().get(42)).thenReturn(null);
+
+        runNextTask();
+        verify(crystal, never()).getLocation();
+        verify(plugin, never()).spawnCrystal(any(), any(), any());
+    }
+
+    @Test
+    void interactionSkipsReusedEntityId() {
+        receiveInteraction();
+        EnderCrystal replacement = mock(EnderCrystal.class);
+        when(plugin.getCrystalRepository().get(42)).thenReturn(replacement);
+
+        runNextTask();
+        verify(crystal, never()).getLocation();
+        verify(plugin, never()).spawnCrystal(any(), any(), any());
+    }
+
+    @Test
     void interactionFollowsPlayerScheduler() {
         receiveInteraction();
         verify(entityScheduler).run(eq(player), eq(plugin), any(), isNull());
