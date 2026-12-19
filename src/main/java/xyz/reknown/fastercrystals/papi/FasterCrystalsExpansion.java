@@ -22,14 +22,17 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.reknown.fastercrystals.FasterCrystals;
+import xyz.reknown.fastercrystals.api.FasterCrystalsAPI;
 import xyz.reknown.fastercrystals.user.CUser;
 
 public class FasterCrystalsExpansion extends PlaceholderExpansion {
 
     public final FasterCrystals plugin;
+    private final FasterCrystalsAPI api;
 
     public FasterCrystalsExpansion() {
         this.plugin = FasterCrystals.getInstance();
+        this.api = FasterCrystalsAPI.getInstance();
     }
 
     @Override
@@ -63,7 +66,10 @@ public class FasterCrystalsExpansion extends PlaceholderExpansion {
 
         if (params.equalsIgnoreCase("toggle")) {
             CUser cUser = plugin.getUserRepository().get(player);
-            return cUser == null || cUser.isFasterCrystals() ? "On" : "Off";
+            boolean enabled = cUser == null
+                    ? api.isFastCrystalsEnabled(player)
+                    : cUser.isFasterCrystals();
+            return enabled ? "On" : "Off";
         }
 
         return null;
