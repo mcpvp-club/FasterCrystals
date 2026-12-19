@@ -324,6 +324,17 @@ class QueuedCrystalActionsTest {
     }
 
     @Test
+    void untrackedInteractionSkipsPlayerState() {
+        when(plugin.getCrystalRepository().get(42)).thenReturn(null);
+        receiveInteraction();
+
+        verify(player, never()).getGameMode();
+        verify(user, never()).isFasterCrystals();
+        verify(player, never()).getEyeLocation();
+        verifyNoInteractions(entityScheduler);
+    }
+
+    @Test
     void interactionSkipsWorldChangeBeforeReadingInventory() {
         receiveInteraction();
         eyeLocation = new Location(mock(World.class), 0.5, 65.62, 0.5);

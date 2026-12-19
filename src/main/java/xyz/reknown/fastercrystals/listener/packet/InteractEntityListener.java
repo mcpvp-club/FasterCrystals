@@ -69,14 +69,15 @@ public class InteractEntityListener extends SimplePacketListenerAbstract {
 
         Player player = event.getPlayer();
         if (player == null) return;
-        if (player.getGameMode() == GameMode.SPECTATOR) return;
-
-        CUser cUser = userRepository.get(player);
-        if (cUser == null || !cUser.isFasterCrystals()) return;
 
         int entityId = packet.getEntityId();
         EnderCrystal entity = crystalRepository.get(entityId);
         if (entity == null) return;
+
+        if (player.getGameMode() == GameMode.SPECTATOR) return;
+
+        CUser cUser = userRepository.get(player);
+        if (cUser == null || !cUser.isFasterCrystals()) return;
 
         Location eyeLoc = player.getEyeLocation();
         Vector direction = eyeLoc.getDirection();
