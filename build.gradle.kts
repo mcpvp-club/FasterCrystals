@@ -39,6 +39,7 @@ dependencies {
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.mockito.core)
+    testImplementation(libs.placeholderapi)
     mockitoAgent(libs.mockito.core) { isTransitive = false }
     testImplementation(libs.packetevents.spigot)
     testRuntimeOnly(libs.junit.platform.launcher)
