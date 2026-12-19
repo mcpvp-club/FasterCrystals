@@ -89,6 +89,7 @@ public class AnimationListener extends SimplePacketListenerAbstract {
             // The player may have changed state or reconnected since packet receipt.
             if (!player.isOnline() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
             if (plugin.getUserRepository().get(player) != cUser || !cUser.isFasterCrystals()) return;
+            if (isAttackDamageReduced(player)) return;
 
             // The entity scheduler follows the player, but the captured ray origin may
             // now belong to another world or region. Distance alone cannot detect a region boundary.
