@@ -65,7 +65,9 @@ public class FastercrystalsCommand implements CommandExecutor, TabCompleter {
         }
 
         boolean toggle;
-        if (args.length > 0) {
+        if (args.length == 0 || (args.length == 1 && args[0].equalsIgnoreCase("toggle"))) {
+            toggle = !api.isFastCrystalsEnabled(player);
+        } else {
             String toggleStr = args[0].toLowerCase();
             if (ON_STRINGS.contains(toggleStr)) {
                 toggle = true;
@@ -75,8 +77,6 @@ public class FastercrystalsCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Component.text("Invalid input: " + toggleStr, NamedTextColor.RED));
                 return true;
             }
-        } else {
-            toggle = !api.isFastCrystalsEnabled(player);
         }
 
         api.setFastCrystals(player, toggle);
@@ -114,6 +114,7 @@ public class FastercrystalsCommand implements CommandExecutor, TabCompleter {
         if (sender.hasPermission("fastercrystals.toggle")) {
             options.add("on");
             options.add("off");
+            options.add("toggle");
         }
 
         String input = args[0].toLowerCase();
