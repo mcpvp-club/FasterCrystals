@@ -166,6 +166,30 @@ class QueuedCrystalActionsTest {
     }
 
     @Test
+    void useAndPlacementSwingsSkipPlayerReadsAndScheduling() {
+        lastPacketListener.onPacketPlayReceive(packet(PacketType.Play.Client.USE_ITEM));
+        receiveAnimation(false);
+        lastPacketListener.onPacketPlayReceive(packet(PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT));
+        receiveAnimation(false);
+
+        verify(player, never()).getEyeLocation();
+        verify(player, never()).getPotionEffect(any());
+        verifyNoInteractions(entityScheduler);
+    }
+
+    @Test
+    void ignoredUseStillSeparatesEarlierAttackFromLaterDrop() {
+        receiveAnimation(false);
+        lastPacketListener.onPacketPlayReceive(packet(PacketType.Play.Client.USE_ITEM));
+        receiveAnimation(false);
+        receiveDrop();
+
+        assertEquals(1, queuedTasks.size());
+        runNextTask();
+        verify(player).attack(crystal);
+    }
+
+    @Test
     void laterInventoryDropDoesNotSuppressEarlierAttack() {
         receiveAnimation(false);
         receiveMisc();
