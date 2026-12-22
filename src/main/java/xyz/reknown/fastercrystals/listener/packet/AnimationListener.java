@@ -76,7 +76,6 @@ public class AnimationListener extends SimplePacketListenerAbstract {
 
         if (event.isCancelled()) return;
         if (player.getGameMode() == GameMode.SPECTATOR) return;
-        if (isAttackDamageReduced(player)) return; // ignore reduced hits, tool hits are slow anyway
         if (!cUser.isFasterCrystals()) return;
 
         AnimPackets lastPacket = cUser.getLastPacket();

@@ -261,6 +261,20 @@ class QueuedCrystalActionsTest {
     }
 
     @Test
+    void weaknessExpiringBeforeScheduledAttackDoesNotBlockIt() {
+        when(player.getPotionEffect(PotionEffectType.WEAKNESS))
+                .thenReturn(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
+        receiveAnimation(false);
+        verify(player, never()).getPotionEffect(any());
+
+        when(player.getPotionEffect(PotionEffectType.WEAKNESS)).thenReturn(null);
+        runNextTask();
+        verify(player).getPotionEffect(PotionEffectType.WEAKNESS);
+        verify(player).getPotionEffect(PotionEffectType.STRENGTH);
+        verify(player).attack(crystal);
+    }
+
+    @Test
     void weaknessAppliedAfterSwingStopsQueuedAttack() {
         receiveAnimation(false);
         when(player.getPotionEffect(PotionEffectType.WEAKNESS))
