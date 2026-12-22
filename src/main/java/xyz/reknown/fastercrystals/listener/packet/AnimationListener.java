@@ -75,16 +75,18 @@ public class AnimationListener extends SimplePacketListenerAbstract {
         CUser.PendingAnimation animation = cUser.beginAnimation();
 
         if (event.isCancelled()) return;
+        // Hotbar drops, placements and item uses are already known at packet receipt.
+        AnimPackets lastPacket = cUser.getLastPacket();
+        if (lastPacket == AnimPackets.IGNORE) return;
+
         if (player.getGameMode() == GameMode.SPECTATOR) return;
         if (isAttackDamageReduced(player)) return; // ignore reduced hits, tool hits are slow anyway
         if (!cUser.isFasterCrystals()) return;
 
-        AnimPackets lastPacket = cUser.getLastPacket();
         Location eyeLoc = player.getEyeLocation();
         Vector direction = eyeLoc.getDirection();
 
         FoliaScheduler.getEntityScheduler().run(player, plugin, task -> {
-            if (lastPacket == AnimPackets.IGNORE) return; // animation is for hotbar drop item/placement/use item
             if (animation.isIgnored()) return; // animation is for inventory drop item
             // The player may have changed state or reconnected since packet receipt.
             if (!player.isOnline() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
