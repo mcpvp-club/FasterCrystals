@@ -43,6 +43,8 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
@@ -278,6 +280,43 @@ class QueuedCrystalActionsTest {
 
         runNextTask();
         verify(player).attack(crystal);
+        runNextTask();
+        verify(player).attack(crystal);
+    }
+
+    @Test
+    void weaknessExpiringBeforeScheduledAttackDoesNotBlockIt() {
+        when(player.getPotionEffect(PotionEffectType.WEAKNESS))
+                .thenReturn(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
+        receiveAnimation(false);
+        verify(player, never()).getPotionEffect(any());
+
+        when(player.getPotionEffect(PotionEffectType.WEAKNESS)).thenReturn(null);
+        runNextTask();
+        verify(player).getPotionEffect(PotionEffectType.WEAKNESS);
+        verify(player).getPotionEffect(PotionEffectType.STRENGTH);
+        verify(player).attack(crystal);
+    }
+
+    @Test
+    void weaknessAppliedAfterSwingStopsQueuedAttack() {
+        receiveAnimation(false);
+        when(player.getPotionEffect(PotionEffectType.WEAKNESS))
+                .thenReturn(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
+
+        runNextTask();
+        verify(player, never()).attack(any());
+        verify(world, never()).rayTraceEntities(any(), any(), anyDouble(), anyDouble(), any());
+    }
+
+    @Test
+    void strengthCanStillOffsetWeaknessWhenAttackRuns() {
+        receiveAnimation(false);
+        when(player.getPotionEffect(PotionEffectType.WEAKNESS))
+                .thenReturn(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
+        when(player.getPotionEffect(PotionEffectType.STRENGTH))
+                .thenReturn(new PotionEffect(PotionEffectType.STRENGTH, 100, 1));
+
         runNextTask();
         verify(player).attack(crystal);
     }

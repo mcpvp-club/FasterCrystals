@@ -80,7 +80,6 @@ public class AnimationListener extends SimplePacketListenerAbstract {
         if (lastPacket == AnimPackets.IGNORE) return;
 
         if (player.getGameMode() == GameMode.SPECTATOR) return;
-        if (isAttackDamageReduced(player)) return; // ignore reduced hits, tool hits are slow anyway
         if (!cUser.isFasterCrystals()) return;
 
         Location eyeLoc = player.getEyeLocation();
@@ -91,6 +90,7 @@ public class AnimationListener extends SimplePacketListenerAbstract {
             // The player may have changed state or reconnected since packet receipt.
             if (!player.isOnline() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
             if (plugin.getUserRepository().get(player) != cUser || !cUser.isFasterCrystals()) return;
+            if (isAttackDamageReduced(player)) return;
 
             // The entity scheduler follows the player, but the captured ray origin may
             // now belong to another world or region. Distance alone cannot detect a region boundary.
