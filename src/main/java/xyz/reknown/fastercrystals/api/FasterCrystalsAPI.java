@@ -26,7 +26,7 @@ import xyz.reknown.fastercrystals.FasterCrystals;
 import xyz.reknown.fastercrystals.user.CUser;
 
 public class FasterCrystalsAPI {
-    private static FasterCrystalsAPI instance;
+    private static volatile FasterCrystalsAPI instance;
 
     @Getter
     private final FasterCrystals plugin;
@@ -42,7 +42,7 @@ public class FasterCrystalsAPI {
      *
      * @param plugin the FasterCrystals plugin instance
      */
-    public static void init(FasterCrystals plugin) {
+    public static synchronized void init(FasterCrystals plugin) {
         if (instance != null) {
             throw new IllegalStateException("FasterCrystalsAPI is already initialized.");
         }
@@ -52,7 +52,7 @@ public class FasterCrystalsAPI {
     /**
      * Shuts down the API. Should be called during plugin disable
      */
-    public static void shutdown() {
+    public static synchronized void shutdown() {
         instance = null;
     }
 
@@ -72,10 +72,11 @@ public class FasterCrystalsAPI {
      * @throws IllegalStateException if not initialised yet
      */
     public static FasterCrystalsAPI getInstance() {
-        if (instance == null) {
+        FasterCrystalsAPI current = instance;
+        if (current == null) {
             throw new IllegalStateException("FasterCrystalsAPI has not been initialized yet.");
         }
-        return instance;
+        return current;
     }
 
     /**
