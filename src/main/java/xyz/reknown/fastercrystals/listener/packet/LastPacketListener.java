@@ -67,7 +67,8 @@ public class LastPacketListener extends SimplePacketListenerAbstract {
     }
 
     private AnimPackets getAnimPacket(PacketPlayReceiveEvent event) {
-        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+        if (event.getPacketType() == PacketType.Play.Client.ANIMATION
+                || event.getPacketType() == PacketType.Play.Client.PUNCH) {
             return AnimPackets.ANIMATION;
         } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
             WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);

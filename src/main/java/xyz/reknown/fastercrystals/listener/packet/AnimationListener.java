@@ -64,7 +64,8 @@ public class AnimationListener extends SimplePacketListenerAbstract {
     @Override
     public void onPacketPlayReceive(@NonNull PacketPlayReceiveEvent event) {
         if (!FasterCrystalsAPI.isAvailable()) return;
-        if (event.getPacketType() != PacketType.Play.Client.ANIMATION) return;
+        if (event.getPacketType() != PacketType.Play.Client.ANIMATION
+                && event.getPacketType() != PacketType.Play.Client.PUNCH) return;
 
         final Player player = event.getPlayer();
         if (player == null) return;
